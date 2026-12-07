@@ -1,0 +1,11 @@
+grant {
+    // Connect to the configured Releval endpoints.
+    permission java.net.SocketPermission "*", "connect,resolve";
+    permission java.net.URLPermission "http://*:*/-", "POST:*";
+    permission java.net.URLPermission "https://*:*/-", "POST:*";
+    // The HTTP and gRPC clients honour the JVM's proxy settings.
+    permission java.net.NetPermission "getProxySelector";
+    // Sender threads, and the HTTP and gRPC clients' own threads.
+    permission java.lang.RuntimePermission "modifyThread";
+    permission java.lang.RuntimePermission "modifyThreadGroup";
+};

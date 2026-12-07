@@ -1,0 +1,4 @@
+grant {
+    // Connect to the configured Releval endpoints.
+    permission java.net.SocketPermission "*", "connect,resolve";
+};
