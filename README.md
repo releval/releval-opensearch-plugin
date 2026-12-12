@@ -128,8 +128,8 @@ To rotate credentials, update the keystore on each node and restart it.
 | `releval.queue_size` | `1000` | Captures that can wait for delivery. |
 | `releval.queue_bytes` | `16mb` | Total encoded size of waiting and in-flight captures. |
 | `releval.max_record_bytes` | `1mb` | Largest encoded capture to deliver. Larger captures are dropped. |
-| `releval.connect_timeout` | `1s` | Time allowed to connect to Releval. |
 | `releval.request_timeout` | `5s` | Time allowed for each request to Releval, from connecting to reading the response. |
+| `releval.connect_timeout` | `releval.request_timeout` | Time allowed to connect to Releval over HTTP, including the TLS handshake. Set it lower to give up sooner on a Releval that can't be reached. |
 | `releval.oauth.client_id` | | App Client ID. Keystore only. |
 | `releval.oauth.client_secret` | | App Client secret. Keystore only. |
 

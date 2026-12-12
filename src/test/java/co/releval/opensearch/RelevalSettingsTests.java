@@ -99,6 +99,13 @@ class RelevalSettingsTests {
     }
 
     @Test
+    void allowsTheWholeRequestTimeoutToConnectByDefault() {
+        assertThat(RelevalSettings.connectTimeout(Settings.EMPTY)).isEqualTo(Duration.ofSeconds(5));
+        assertThat(RelevalSettings.connectTimeout(settings("releval.request_timeout", "8s")))
+                .isEqualTo(Duration.ofSeconds(8));
+    }
+
+    @Test
     void requiresCredentialsFromTheKeystore() {
         assertThatThrownBy(() -> RelevalSettings.credentials(Settings.EMPTY))
                 .isInstanceOf(IllegalArgumentException.class)

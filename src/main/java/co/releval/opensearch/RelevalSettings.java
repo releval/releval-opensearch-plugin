@@ -66,10 +66,12 @@ final class RelevalSettings {
             new ByteSizeValue(1, ByteSizeUnit.BYTES),
             new ByteSizeValue(1, ByteSizeUnit.GB),
             NodeScope);
-    static final Setting<TimeValue> CONNECT_TIMEOUT = Setting.timeSetting(
-            "releval.connect_timeout", TimeValue.timeValueSeconds(1), TimeValue.timeValueMillis(1), NodeScope);
     static final Setting<TimeValue> REQUEST_TIMEOUT = Setting.timeSetting(
             "releval.request_timeout", TimeValue.timeValueSeconds(5), TimeValue.timeValueMillis(1), NodeScope);
+    // Connecting includes the TLS handshake, which can take seconds on a busy node's first connection, so by
+    // default only the request timeout applies.
+    static final Setting<TimeValue> CONNECT_TIMEOUT =
+            Setting.timeSetting("releval.connect_timeout", REQUEST_TIMEOUT, TimeValue.timeValueMillis(1), NodeScope);
     static final Setting<SecureString> CLIENT_ID = SecureSetting.secureString("releval.oauth.client_id", null);
     static final Setting<SecureString> CLIENT_SECRET = SecureSetting.secureString("releval.oauth.client_secret", null);
 
@@ -84,8 +86,8 @@ final class RelevalSettings {
                 QUEUE_SIZE,
                 QUEUE_BYTES,
                 MAX_RECORD_BYTES,
-                CONNECT_TIMEOUT,
                 REQUEST_TIMEOUT,
+                CONNECT_TIMEOUT,
                 CLIENT_ID,
                 CLIENT_SECRET);
     }
