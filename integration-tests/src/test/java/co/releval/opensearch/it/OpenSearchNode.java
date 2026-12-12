@@ -5,7 +5,6 @@ import com.github.dockerjava.api.command.InspectContainerResponse;
 import com.github.dockerjava.api.model.Ulimit;
 import java.net.URI;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -66,7 +65,6 @@ final class OpenSearchNode extends GenericContainer<OpenSearchNode> {
         withExposedPorts(9200);
         withCreateContainerCmdModifier(create -> Objects.requireNonNull(create.getHostConfig())
                 .withUlimits(List.of(new Ulimit("nofile", 65536L, 65536L))));
-        withStartupTimeout(Duration.ofMinutes(3));
         waitingFor(Wait.forHttp("/_cluster/health?wait_for_status=yellow&timeout=1s")
                 .forPort(9200));
     }
@@ -107,6 +105,8 @@ final class OpenSearchNode extends GenericContainer<OpenSearchNode> {
     @Override
     protected void configure() {
         withEnv("OPENSEARCH_JAVA_OPTS", String.join(" ", javaOptions));
+        // Set as the node starts, because a wait strategy given to waitingFor replaces the timeout set before it.
+        withStartupTimeout(RelevalStack.STARTUP_TIMEOUT);
     }
 
     /** A client with the administrator's credentials, when the Security plugin is enabled. */

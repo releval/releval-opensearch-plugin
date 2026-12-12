@@ -43,6 +43,9 @@ final class RelevalStack implements AutoCloseable {
     static final String GRPC_URL = "http://releval:8081/";
     static final String TLS_URL = "https://releval-tls:8443/";
 
+    /** How long a container may take to become ready, which allows for CI runners with only two CPUs. */
+    static final Duration STARTUP_TIMEOUT = Duration.ofMinutes(3);
+
     record AppClient(String clientId, String clientSecret) {}
 
     private static final String IMAGE = System.getProperty("tests.releval.image");
@@ -153,12 +156,22 @@ final class RelevalStack implements AutoCloseable {
     }
 
     private GenericContainer<?> container(String alias, String image) {
-        var container = new GenericContainer<>(image)
-                .withNetwork(network)
-                .withNetworkAliases(alias)
-                .withStartupTimeout(Duration.ofMinutes(3));
+        var container = new StackContainer(image).withNetwork(network).withNetworkAliases(alias);
         containers.add(container);
         return container;
+    }
+
+    private static final class StackContainer extends GenericContainer<StackContainer> {
+        StackContainer(String image) {
+            super(image);
+        }
+
+        @Override
+        protected void configure() {
+            // Set as the container starts, because a wait strategy given to waitingFor replaces the timeout set
+            // before it.
+            withStartupTimeout(STARTUP_TIMEOUT);
+        }
     }
 
     Network network() {
